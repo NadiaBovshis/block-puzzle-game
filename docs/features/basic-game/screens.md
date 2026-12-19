@@ -79,7 +79,8 @@ SCR-02 playing
 |     |#                 #|     |
 |     |####  ######  #####|     |
 |     +-------------------+     |
-| [left][right][soft][hard][rot]|
+| [left]  [right]      [rotate] |
+|     [soft]       [hard]       |
 +-------------------------------+
 ```
 
@@ -96,7 +97,8 @@ SCR-02 paused
 |     |#                 #|     |
 |     |####  ######  #####|     |
 |     +-------------------+     |
-| (left)(right)(soft)(hard)(rot)|
+| (left)  (right)      (rotate) |
+|     (soft)       (hard)       |
 +-------------------------------+
 ```
 
@@ -113,14 +115,19 @@ SCR-02 over
 |     |####  ######  #####|     |
 |     |## #########  #####|     |
 |     +-------------------+     |
-| (left)(right)(soft)(hard)(rot)|
+| (left)  (right)      (rotate) |
+|     (soft)       (hard)       |
 +-------------------------------+
 ```
 
 **Layout**
 
-- The three parts are a top bar, the board and one row of five buttons. They keep their places in every state, and nothing ever covers the board.
-- The button order is left, right, soft drop, hard drop, rotate.
+- The three parts are a top bar, the board and the game buttons. They keep their places in every state, and nothing ever covers the board.
+- The game buttons form two groups, like on a game controller, so each thumb has its own job:
+  - **Left thumb, moving:** left and right are side by side, with soft drop below and between them. There is no "up" button, because the game has no such action.
+  - **Right thumb, actions:** rotate is the largest button, at the top right. Hard drop is smaller, diagonally below it to the left, and away from soft drop, so that it is harder to press by mistake.
+- The touch areas never overlap, and the space between the buttons reacts to nothing.
+- VoiceOver reads the game buttons in this order: left, right, soft drop, hard drop, rotate.
 - The cells are square and as large as the space allows. Everything stays inside the safe area.
 - The spec's smallest screen, 375 by 667 points, fits like this (§6 asks for the whole board and every button, each at least 44 by 44):
 
@@ -129,11 +136,23 @@ SCR-02 over
 | Status bar | 20 |
 | Top bar | 44 |
 | Gap | 8 |
-| Board, 20 rows of 26-point cells (260 wide) | 520 |
+| Board, 20 rows of 24-point cells (240 wide) | 480 |
 | Gap | 8 |
-| Buttons, each 62 wide with gaps of 8 and side margins of 16 | 56 |
+| Game buttons, two rows of 44 with a gap of 8 | 96 |
 | Space below | 11 |
 | **Total** | **667** |
+
+On that screen the game buttons have these sizes and places. "Across" is measured from the left edge of the screen and "down" from the top of the button area. The side margins are 16.
+
+| Button | Width by height | Across | Down |
+|---|---|---|---|
+| Left | 56 by 44 | 16 to 72 | 0 to 44 |
+| Right | 56 by 44 | 128 to 184 | 0 to 44 |
+| Soft drop | 56 by 44 | 72 to 128 | 52 to 96 |
+| Hard drop | 56 by 44 | 223 to 279 | 52 to 96 |
+| Rotate | 72 by 64 | 287 to 359 | 0 to 64 |
+
+On larger screens the buttons keep this arrangement and may grow. The groups stay at the left and right margins.
 
 **Top bar**
 
