@@ -20,7 +20,7 @@ An iOS hiring manager who opens the repo quickly finds sound architecture and te
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
 | 1 | Project skeleton: the app builds, launches to a placeholder screen, and is tested and linted in CI ([tasks](features/_scaffold/)) | `docs/architecture-map.md` "Module inventory" | S | spec'd |
-| 2 | Play a basic game: pieces fall, move, rotate and drop, full lines clear, the game can be paused, and it ends and restarts | `docs/idea-brief.md` "7. Recommendation" | M | idea |
+| 2 | Play a basic game: pieces fall, move, rotate and drop, full lines clear, the game can be paused, and it ends and restarts ([spec](features/basic-game/)) | `docs/idea-brief.md` "7. Recommendation" | M | spec'd |
 | 3 | Score and speeding levels: clearing lines earns points and raises the level, and pieces fall faster | `docs/idea-brief.md` "7. Recommendation" | S | idea |
 | 4 | Next piece and ghost: the player sees which piece comes next and where the current one will land | `docs/idea-brief.md` "7. Recommendation" | S | idea |
 | 5 | Hold: the player can set a piece aside and use it later | `docs/idea-brief.md` "7. Recommendation" | S | idea |
@@ -44,7 +44,6 @@ An iOS hiring manager who opens the repo quickly finds sound architecture and te
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D1 | Does the player control pieces with swipes and taps, on-screen buttons, or both? | grilling | human | 2 |
 | D2 | What is the public name of the game and the repo? | grilling | human | 8 |
 | D3 | What do iOS hiring managers look at first in a portfolio repo? Needs a conversation with one, or with a recruiter. | grilling | human | 8 |
 
@@ -55,6 +54,7 @@ An iOS hiring manager who opens the repo quickly finds sound architecture and te
 - The high score is stored in UserDefaults → [`ADR 0003`](adr/0003-store-the-high-score-in-userdefaults.md)
 - The code is organized in Clean Architecture layers → [`ADR 0004`](adr/0004-organize-the-code-in-clean-architecture-layers.md)
 - Strict concurrency checking is on everywhere → [`ADR 0005`](adr/0005-use-strict-concurrency-checking-everywhere.md)
+- The player controls pieces with on-screen buttons, no gestures (was D1) → [`basic-game spec`](features/basic-game/spec.md)
 - Architecture and tests come first, visual polish second → [`idea brief, section 2`](idea-brief.md)
 
 ## Dependency graph
