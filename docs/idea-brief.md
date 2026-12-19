@@ -46,7 +46,7 @@ Weakest assumption first:
 
 Evidence ledger (claim | class | origin | limit):
 
-- Audience is hiring managers for iOS roles | owner-reported | interview, 2026-12-19 | no hiring manager was consulted
+- Audience is hiring managers for iOS roles, senior/lead iOS developers | owner-reported | interview, 2026-12-19 | no hiring manager was consulted
 - Reviewers will read code and tests | assumption | interviewer | untested; the owner accepted the direction knowing this
 - "Tetris" is an actively protected brand | assumption | interviewer's general knowledge | not researched
 - The repo has no application code | source-verified | repo root listing, 2026-12-19 | none
