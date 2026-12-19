@@ -1,0 +1,73 @@
+{
+  "slug": "_scaffold",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create the GameEngine package, the SwiftUI app entry point and the XcodeGen project",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "build_cmd succeeds; the app launches in a simulator and shows a placeholder screen; the generated project is committed alongside project.yml",
+      "files_hint": [
+        "project.yml",
+        "FallingBlocks.xcodeproj/",
+        "App/",
+        "Packages/GameEngine/"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Wire the Swift Testing harness with smoke tests for the package and the app",
+      "layer": "scaffold",
+      "deps": [
+        "S1"
+      ],
+      "acs": [],
+      "dod": "test_cmd runs green: one GameEngine smoke test and one app test that creates the root view",
+      "files_hint": [
+        "Packages/GameEngine/Tests/",
+        "AppTests/"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Set up SwiftLint",
+      "layer": "scaffold",
+      "deps": [
+        "S1"
+      ],
+      "acs": [],
+      "dod": "lint_cmd passes with no violations; a custom rule rejects SwiftUI and UIKit imports inside GameEngine",
+      "files_hint": [
+        ".swiftlint.yml"
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Add the GitHub Actions workflow (build, test, lint)",
+      "layer": "scaffold",
+      "deps": [
+        "S2",
+        "S3"
+      ],
+      "acs": [],
+      "dod": "the workflow file is valid YAML; its steps match build_cmd, test_cmd and lint_cmd apart from the Xcode and simulator versions GitHub offers",
+      "files_hint": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Write CLAUDE.md from the chosen conventions",
+      "layer": "scaffold",
+      "deps": [
+        "S1"
+      ],
+      "acs": [],
+      "dod": "CLAUDE.md states the conventions and commands in docs/architecture-map.md",
+      "files_hint": [
+        "CLAUDE.md"
+      ]
+    }
+  ]
+}
