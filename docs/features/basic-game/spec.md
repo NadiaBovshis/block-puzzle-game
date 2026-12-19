@@ -90,7 +90,7 @@ The criteria rely on these shared rules.
 | Soft drop | one row every 0.05 seconds (20 rows a second) |
 | Held left or right | first move at once, next after 0.2 seconds, then one column every 0.1 seconds |
 
-**Letting go.** The Player lets go of a button when the finger lifts or leaves the button's touch area. Sliding back, or onto another button, presses nothing until the finger lifts and touches again.
+**Letting go.** This rule covers the move, rotate, soft drop and hard drop buttons. Start, pause, resume and restart are ordinary taps. The Player lets go of a button when the finger lifts or leaves the button's touch area. Sliding back, or onto another button, presses nothing until the finger lifts and touches again.
 
 **Fall clock.** One clock counts the 0.8 seconds to the next fall step. It starts again from the full 0.8 seconds when a piece appears and each time the piece moves down a row. Moving sideways or rotating never restarts it, so a piece that slides onto a ledge or off an edge keeps the time that was left.
 
