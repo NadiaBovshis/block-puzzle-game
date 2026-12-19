@@ -1,0 +1,33 @@
+included:
+  - App
+  - AppTests
+  - Packages
+
+excluded:
+  - Packages/GameEngine/.build
+
+# These rules enforce ADRs 0002 to 0005. To make an unavoidable exception, use
+# `// swiftlint:disable:next <rule>` with a comment giving the reason.
+custom_rules:
+  no_ui_in_inner_layers:
+    name: "No UI in inner layers"
+    included: ["Packages/GameEngine/.*\\.swift", "App/Application/.*\\.swift"]
+    regex: '\bimport\s+(?:(?:struct|class|enum|protocol|typealias|func|let|var)\s+)?(?:SwiftUI|UIKit)\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "GameEngine and App/Application must not import SwiftUI or UIKit."
+    severity: error
+  # AppTests is not covered, so that storage tests can use a separate UserDefaults suite.
+  user_defaults_in_infrastructure:
+    name: "UserDefaults only in Infrastructure"
+    included: ["App/.*\\.swift", "Packages/.*\\.swift"]
+    excluded: ["App/Infrastructure/.*\\.swift", "App/Composition/.*\\.swift"]
+    regex: '\b(?:UserDefaults|AppStorage)\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use the storage protocol in App/Application instead of UserDefaults."
+    severity: error
+  no_concurrency_opt_out:
+    name: "No concurrency opt-outs"
+    regex: '@unchecked\s+Sendable\b|\bnonisolated\s*\(\s*unsafe\s*\)|@preconcurrency\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Do not switch off concurrency checking."
+    severity: error

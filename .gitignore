@@ -1,2 +1,13 @@
 .claude/*.local.md
 .worktrees/
+
+# Xcode and Swift Package Manager
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcresult
+.DS_Store
+
+# Tracked here even if a global gitignore excludes it
+!CLAUDE.md
