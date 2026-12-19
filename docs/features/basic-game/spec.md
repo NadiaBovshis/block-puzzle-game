@@ -32,6 +32,7 @@ This step delivers a small but complete game. One of seven pieces falls on a 10 
 - The game's own visual look: roadmap step 7. That step may also change the board size, because a US court treated board size as a protected part of Tetris's look.
 - Wall kicks, T-spins and combos: excluded from the whole project in the idea brief §5. A rotation that does not fit is refused.
 - Swipe and tap gestures: the owner chose on-screen buttons, which show clearly in the video and need no gesture tuning.
+- Landscape: the screen stays in portrait when the phone is turned, because the tall board suits it and one layout is enough.
 
 ## 4. User stories
 
@@ -89,6 +90,14 @@ The criteria rely on these shared rules.
 | Soft drop | one row every 0.05 seconds (20 rows a second) |
 | Held left or right | first move at once, next after 0.2 seconds, then one column every 0.1 seconds |
 
+**Letting go.** The Player lets go of a button when the finger lifts or leaves the button's touch area. Sliding back, or onto another button, presses nothing until the finger lifts and touches again.
+
+**Fall clock.** One clock counts the 0.8 seconds to the next fall step. It starts again from the full 0.8 seconds when a piece appears and each time the piece moves down a row. Moving sideways or rotating never restarts it, so a piece that slides onto a ledge or off an edge keeps the time that was left.
+
+**Order of events.** Everything that is due is handled in time order, and nothing is skipped if the phone falls behind. At the same moment, the Player's moves and rotations, including repeats of a held button, come before the piece falls (normally or by soft drop) or locks.
+
+**Locking is one step.** Locking a piece, clearing full rows, and then either the next piece appearing or the game ending happen together, with no delay in between.
+
 **Pieces.** Rows are counted from the top and columns from the left, both starting at 1. Each piece turns clockwise, a quarter turn at a time, inside a fixed square that moves with it. The square may extend past the edges of the board, but the piece's blocks may not.
 
 | Piece | Cells where it appears (row: columns) | Square it turns in |
@@ -123,15 +132,15 @@ The criteria rely on these shared rules.
 
 ### AC-04 (US-02) — happy path: hold to move
 
-**Given** the current piece has several free columns beside it
+**Given** a game is in progress
 **When** the Player holds left or right
-**Then** the piece moves once at once and then repeats at the speeds above until the Player lets go or the piece is blocked
+**Then** the piece tries to move at once and then again at the speeds above until the Player lets go; a blocked try leaves the piece where it is and does not stop the repeat, so the piece moves on the next try after the way is free
 
 ### AC-05 (US-02) — happy path: two buttons at once
 
 **Given** the Player is holding one button
 **When** the Player presses another
-**Then** moving, rotating and dropping work together, and if left and right are both held, only the one pressed last moves the piece
+**Then** moving, rotating and dropping work together, and if left and right are both held, only the one pressed last moves the piece; when the Player lets go of that one, the other starts again as if just pressed, unless it has been held since before the current piece appeared (AC-11)
 
 ### AC-06 (US-02) — happy path: rotate
 
@@ -143,19 +152,19 @@ The criteria rely on these shared rules.
 
 **Given** a move or rotation would put a block outside the board or on a locked block
 **When** the Player tries it
-**Then** the button visibly reacts, the piece stays exactly as it was, and it is not shifted to make room
+**Then** the button shows the same pressed look as for a move that works, the piece stays exactly as it was, and it is not shifted to make room
 
 ### AC-08 (US-03) — happy path: soft drop
 
 **Given** the current piece has not landed
 **When** the Player presses and holds soft drop
-**Then** the piece falls at the soft drop speed, and returns to normal speed when the Player lets go
+**Then** the piece moves down one row at once and then keeps falling at the soft drop speed; when the Player lets go, or a pause releases the button, the next fall step comes 0.8 seconds after the last row it moved
 
 ### AC-09 (US-03) — domain invariant: soft drop never locks a piece
 
 **Given** the Player is holding soft drop
 **When** the piece lands
-**Then** soft drop ends, the piece stays movable for one full normal fall step, and holding or pressing soft drop while it is landed does not lock it sooner; if the piece then slides off an edge, it falls at normal speed until the Player presses soft drop again while it is falling
+**Then** soft drop ends, the piece stays movable until the next fall step, 0.8 seconds after the last row it moved, and holding or pressing soft drop while it is landed does not lock it sooner; if the piece then slides off an edge, it falls at normal speed until the Player presses soft drop again while it is falling
 
 ### AC-10 (US-03) — happy path: hard drop
 
@@ -193,12 +202,12 @@ There are no accounts or roles in this game, so this type covers what the Player
 
 **Given** the game is paused
 **When** the Player tries to move, rotate or drop the piece
-**Then** nothing on the board changes, and only resume and restart are available
+**Then** nothing on the board changes, and only resume and restart are available; the move, rotate and drop buttons look disabled and do not react
 
 ### AC-16 (US-06) — cross-context: interruption
 
 **Given** a game is in progress
-**When** a call, a switch to another app or a locked screen interrupts it
+**When** the phone puts something else in front of the game or sends it to the background, for example a full-screen call, another app, a locked screen, Control Center, notifications or a system alert, but not a banner that leaves the game active
 **Then** the game pauses itself at once, treats every held button as released, and counts no time while the Player is away
 
 ### AC-17 (US-06) — cross-context: coming back
@@ -223,13 +232,13 @@ There are no accounts or roles in this game, so this type covers what the Player
 
 **Given** the game is over
 **When** the Player tries to move, rotate, drop or pause
-**Then** nothing changes, and only restart is available
+**Then** nothing changes, and only restart is available; the move, rotate, drop and pause buttons look disabled and do not react
 
 ### AC-21 (US-07) — happy path: restart
 
 **Given** the game is paused or over
 **When** the Player taps restart
-**Then** a new game starts at once with an empty board, without asking for confirmation
+**Then** a new game starts at once with an empty board, without asking for confirmation; while a game is running, restart is not available
 
 ## 6. Non-functional requirements
 
@@ -240,7 +249,7 @@ There are no accounts or roles in this game, so this type covers what the Player
 | Repeatability | the same piece order, moves and timing give the same board in 100 of 100 runs | automated test |
 | Rule test speed | all game rule tests finish in ≤ 10 s | CI log |
 | Stability | 0 crashes in 10 full games in a row | manual play on an iPhone |
-| Screen fit | the whole board and all buttons visible in portrait on a 375 by 667 point screen; each button ≥ 44 by 44 points | manual check in the simulator |
+| Screen fit | the whole board and all buttons visible on a 375 by 667 point screen in portrait, the only orientation; each button ≥ 44 by 44 points | manual check in the simulator |
 | Accessibility | 100% of buttons have a spoken name in VoiceOver | manual check with VoiceOver on |
 
 ## 6.1 Security / privacy
