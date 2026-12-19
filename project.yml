@@ -1,5 +1,5 @@
-# Source of FallingBlocks.xcodeproj. After changing this file, or adding, moving
-# or deleting a file in App or AppTests, run `xcodegen generate` and commit both.
+# Source of FallingBlocks.xcodeproj, which is not in git. Run `xcodegen generate` after
+# cloning, after pulling, and after adding, moving or deleting a file in App or AppTests.
 name: FallingBlocks
 
 options:

@@ -1,6 +1,9 @@
 .claude/*.local.md
 .worktrees/
 
+# Generated from project.yml by `xcodegen generate`
+FallingBlocks.xcodeproj/
+
 # Xcode and Swift Package Manager
 .build/
 .swiftpm/

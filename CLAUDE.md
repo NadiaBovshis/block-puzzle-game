@@ -7,6 +7,9 @@ A native iOS falling-block game, built to show sound architecture and tests. `Fa
 ## Commands
 
 ```sh
+# Generate the Xcode project (needs `brew install xcodegen`)
+xcodegen generate
+
 # Build
 xcodebuild -project FallingBlocks.xcodeproj -scheme FallingBlocks -destination 'generic/platform=iOS Simulator' build
 
@@ -16,12 +19,9 @@ xcodebuild test -project FallingBlocks.xcodeproj -scheme FallingBlocks -destinat
 
 # Lint
 swiftlint lint --strict
-
-# Regenerate the Xcode project
-xcodegen generate
 ```
 
-`FallingBlocks.xcodeproj` is generated from `project.yml`; never edit it by hand. After changing `project.yml`, or adding, moving or deleting a file in `App` or `AppTests`, regenerate it and commit it with the change.
+`FallingBlocks.xcodeproj` is generated from `project.yml` and ignored by git. Never edit it by hand or commit it. Generate it after cloning or creating a worktree, after pulling, and after changing `project.yml` or adding, moving or deleting a file in `App` or `AppTests`.
 
 ## Where code goes
 

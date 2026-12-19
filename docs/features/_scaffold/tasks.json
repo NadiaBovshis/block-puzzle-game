@@ -7,7 +7,7 @@
       "layer": "scaffold",
       "deps": [],
       "acs": [],
-      "dod": "build_cmd succeeds; the app launches in a simulator and shows a placeholder screen; the generated project is committed alongside project.yml; every target, tests included, uses Swift 6 language mode and builds without concurrency warnings",
+      "dod": "build_cmd succeeds; the app launches in a simulator and shows a placeholder screen; the generated project is ignored by git and can be recreated from project.yml; every target, tests included, uses Swift 6 language mode and builds without concurrency warnings",
       "files_hint": [
         "project.yml",
         "FallingBlocks.xcodeproj/",
