@@ -1,8 +1,8 @@
 ---
 status: current
-mode: greenfield-bootstrap   # target foundation; nothing is built yet
+mode: greenfield-bootstrap   # foundation set before any features; skeleton built by scaffold
 updated_at: "2026-12-19"
-reflects_commit: "238e420"
+reflects_commit: "5716901"
 language: "swift 6"
 build_cmd: "xcodebuild -project FallingBlocks.xcodeproj -scheme FallingBlocks -destination 'generic/platform=iOS Simulator' build"
 test_cmd: "swift test --package-path Packages/GameEngine && xcodebuild test -project FallingBlocks.xcodeproj -scheme FallingBlocks -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'"
@@ -13,8 +13,8 @@ frontend: "swiftui"
 
 # Architecture map — tetris
 
-> The **target** foundation, decided on 2026-12-19 before any code existed. `scaffold` builds it and
-> every later stage follows it. Commands are planned, not yet run; `scaffold` corrects any that differ.
+> The **target** foundation, decided on 2026-12-19 before any code existed. `scaffold` has built
+> the skeleton, and every later stage follows this map. The commands above were run and pass.
 > `FallingBlocks` is a working name, because the public name is still open (see the idea brief, §8).
 
 ## Stack
@@ -41,7 +41,7 @@ C4Container
 
 ## Module inventory
 
-All paths are planned; `scaffold` creates them.
+All paths exist. `App/Application` and `App/Infrastructure` are empty until a feature needs them.
 
 | Module | Path | Layers | Wired at | Responsibility |
 |---|---|---|---|---|
@@ -89,7 +89,7 @@ All paths are planned; `scaffold` creates them.
 
 - The app must be native iOS and is delivered as a GitHub repo with a demo video ([idea brief](idea-brief.md)).
 - The installed iOS 18.0 simulator runtime is an early beta build with no device set up. Until a final iOS 18 runtime is installed, tests run on iOS 27.2 and behaviour on iOS 18 is unverified.
-- GitHub's macOS machines may not offer Xcode 27.1, so CI may need a different Xcode or simulator than the local commands.
+- CI uses GitHub's `xcode-27` runner, which on 2026-12-19 offered Xcode 27.1 and an iPhone 17 simulator on iOS 27.2, the same as the local commands. If GitHub drops either version, update `.github/workflows/ci.yml`.
 - The public name is undecided because "Tetris" may raise trademark issues.
 
 ## Reconciliation with the authored architecture doc
