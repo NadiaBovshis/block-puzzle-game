@@ -3,15 +3,18 @@
   "tasks": [
     {
       "id": "S1",
-      "title": "Create the GameEngine package, the SwiftUI app entry point and the XcodeGen project",
+      "title": "Create the GameEngine package, the SwiftUI app with its Clean Architecture folders, and the XcodeGen project",
       "layer": "scaffold",
       "deps": [],
       "acs": [],
-      "dod": "build_cmd succeeds; the app launches in a simulator and shows a placeholder screen; the generated project is committed alongside project.yml",
+      "dod": "build_cmd succeeds; the app launches in a simulator and shows a placeholder screen; the generated project is committed alongside project.yml; every target, tests included, uses Swift 6 language mode and builds without concurrency warnings",
       "files_hint": [
         "project.yml",
         "FallingBlocks.xcodeproj/",
-        "App/",
+        "App/Application/",
+        "App/Presentation/",
+        "App/Infrastructure/",
+        "App/Composition/",
         "Packages/GameEngine/"
       ]
     },
@@ -37,7 +40,7 @@
         "S1"
       ],
       "acs": [],
-      "dod": "lint_cmd passes with no violations; a custom rule rejects SwiftUI and UIKit imports inside GameEngine",
+      "dod": "lint_cmd passes with no violations; custom rules reject SwiftUI and UIKit imports in GameEngine and App/Application, UserDefaults outside App/Infrastructure and App/Composition, and @unchecked Sendable, nonisolated(unsafe) and @preconcurrency anywhere",
       "files_hint": [
         ".swiftlint.yml"
       ]
