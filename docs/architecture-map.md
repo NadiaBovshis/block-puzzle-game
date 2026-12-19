@@ -2,7 +2,7 @@
 status: current
 mode: greenfield-bootstrap   # foundation set before any features; skeleton built by scaffold
 updated_at: "2026-12-19"
-reflects_commit: "5716901"
+reflects_commit: "29ba36d"
 language: "swift 6"
 build_cmd: "xcodegen generate && xcodebuild -project FallingBlocks.xcodeproj -scheme FallingBlocks -destination 'generic/platform=iOS Simulator' build"
 test_cmd: "swift test --package-path Packages/GameEngine && xcodegen generate && xcodebuild test -project FallingBlocks.xcodeproj -scheme FallingBlocks -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'"
