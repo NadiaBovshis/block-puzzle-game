@@ -31,8 +31,8 @@ frontend: "swiftui"
 C4Container
     title Target containers - falling-block game
     Person(player, "Player", "Plays on an iPhone")
-    Container(app, "App", "SwiftUI, iOS 18+", "Screens, input, timing, saving the high score")
-    Container(engine, "GameEngine", "Swift package", "Game rules and state, no UI code")
+    Container(app, "App", "SwiftUI, iOS 18+", "Screens, input, clock and game loop, saving the high score")
+    Container(engine, "GameEngine", "Swift package", "Game rules, timing rules and state, no UI code")
     ContainerDb(defaults, "High score", "UserDefaults", "One integer")
     Rel(player, app, "Plays")
     Rel(app, engine, "Sends moves and ticks, reads state")
@@ -45,8 +45,8 @@ All paths exist. `App/Application` and `App/Infrastructure` are empty until a fe
 
 | Module | Path | Layers | Wired at | Responsibility |
 |---|---|---|---|---|
-| GameEngine | `Packages/GameEngine` | domain | local package in `project.yml` | Pieces, board, movement, line clears, scoring, levels |
-| App | `App` | application, presentation, infrastructure, composition root | the `@main` app type in `App/Composition` | Screens, input, timing, saving the high score |
+| GameEngine | `Packages/GameEngine` | domain | local package in `project.yml` | Pieces, board, movement, timing rules, line clears, scoring, levels |
+| App | `App` | application, presentation, infrastructure, composition root | the `@main` app type in `App/Composition` | Screens, input, clock and game loop, saving the high score |
 | AppTests | `AppTests` | tests | test target in `project.yml` | Use case, view model and storage tests |
 
 ## Conventions (the rules every feature follows)
