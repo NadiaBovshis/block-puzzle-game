@@ -155,7 +155,7 @@ C4Container
 
 ## 6. Runtime view
 
-These two flows carry the design. The `sequences` stage adds the flows for the remaining acceptance criteria.
+The two critical flows carry the design. The flows after them cover the remaining acceptance criteria, in the order of the stories in spec §4.
 
 **Critical flow 1: move a piece while it falls** (US-02, US-04, US-07)
 
@@ -219,6 +219,229 @@ sequenceDiagram
 ```
 
 If the app was closed while the Player was away, it opens on the Start screen, because nothing is saved (AC-18).
+
+### Start a game
+
+Covers US-01: AC-01, AC-02 and AC-18.
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant App
+    participant GameEngine
+
+    Note over Player,GameEngine: Before: the app is not running. A game that was open when it closed is gone
+    Player->>App: opens the app
+    App-->>Player: shows the Start screen, nothing falls
+    Player->>App: taps start
+    App->>GameEngine: new game with a random piece source
+    GameEngine->>GameEngine: takes the first piece from the source, all seven shapes equally likely
+    GameEngine-->>App: empty board, first piece at the top, time until the next event
+    App-->>Player: shows the Game screen
+    App->>App: starts the game loop
+
+    loop each fall step while the piece can fall
+        App->>GameEngine: sleep is over, time since the last call
+        GameEngine-->>App: piece one row lower, time until the next event
+        App-->>Player: draws the board
+    end
+    Note over Player,GameEngine: After: a game is in progress
+```
+
+### Hold and combine buttons
+
+Covers US-02: AC-04, AC-05, AC-06 and AC-07. Every call to the engine also carries the time since the last call, and every answer also carries the time until the next event.
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant App
+    participant GameEngine
+
+    Note over Player,GameEngine: Before: a game is in progress
+    Player->>App: presses left and keeps holding it
+    App->>GameEngine: left pressed
+    GameEngine-->>App: move tried at once, next try due in 0.2 seconds
+
+    loop while left is held, then every 0.1 seconds
+        App->>GameEngine: sleep is over
+        alt the way is free
+            GameEngine-->>App: piece one column to the left
+        else the way is blocked
+            GameEngine-->>App: piece unchanged, the repeat goes on
+        end
+        App-->>Player: draws the board
+    end
+
+    alt the Player also presses rotate
+        Player->>App: presses rotate
+        App->>GameEngine: rotate pressed
+        alt the turned piece fits
+            GameEngine-->>App: one quarter turn clockwise, left keeps repeating
+        else it does not fit
+            GameEngine-->>App: piece unchanged and not shifted, left keeps repeating
+        end
+        Note over App,GameEngine: Holding rotate does not turn the piece again
+    else the Player also presses right
+        Player->>App: presses right
+        App->>GameEngine: right pressed
+        GameEngine-->>App: right tried at once and repeats, left stops
+        Player->>App: lets go of right, still holds left
+        App->>GameEngine: right released
+        alt left was pressed after the current piece appeared
+            GameEngine-->>App: left tried at once, starts again as if just pressed
+        else left has been held since before the current piece appeared
+            GameEngine-->>App: left does nothing until it is pressed again
+        end
+    end
+
+    Player->>App: lets go of left, or the finger leaves the button
+    App->>GameEngine: left released
+    GameEngine-->>App: no more repeats
+    App-->>Player: draws the board
+    Note over Player,GameEngine: After: no button is held, the piece falls at normal speed
+```
+
+### Soft drop
+
+Covers US-03: AC-08, AC-09 and AC-12. Every call to the engine also carries the time since the last call.
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant App
+    participant GameEngine
+
+    Note over Player,GameEngine: Before: a game is in progress, the current piece has not landed
+    Player->>App: presses and holds soft drop
+    App->>GameEngine: soft drop pressed
+    GameEngine-->>App: piece one row lower at once, next row due in 0.05 seconds
+
+    loop while soft drop is held and the piece has not landed
+        App->>GameEngine: sleep is over
+        GameEngine-->>App: piece one row lower
+        App-->>Player: draws the board
+    end
+
+    alt the Player lets go, or a pause releases the button, before the piece lands
+        App->>GameEngine: soft drop released, or pause
+        GameEngine-->>App: next fall step 0.8 seconds after the last row, paused time not counted
+    else the piece lands
+        GameEngine->>GameEngine: ends soft drop, next fall step 0.8 seconds after the last row
+        Note over Player,GameEngine: The piece can still move. Holding or pressing soft drop now does nothing
+        App->>GameEngine: sleep is over, the fall step is due
+        alt the piece still cannot fall
+            GameEngine-->>App: piece locked, continues as after a hard drop
+        else the Player has moved it over free cells
+            GameEngine-->>App: piece one row lower, normal speed until soft drop is pressed again
+        end
+    end
+    App-->>Player: draws the board
+    Note over Player,GameEngine: After: soft drop alone has never locked a piece
+```
+
+### Hard drop and the next piece
+
+Covers US-03 and US-04: AC-10, AC-11, AC-13 and AC-19. A piece that locks at a fall step goes through the same steps from the lock onwards. Every call to the engine also carries the time since the last call.
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant App
+    participant GameEngine
+
+    Note over Player,GameEngine: Before: a game is in progress, the piece is falling or has landed, the Player is holding left
+    Player->>App: presses hard drop
+    App->>GameEngine: hard drop pressed
+    GameEngine->>GameEngine: moves the piece straight down as far as it can and locks it
+    opt one or more rows are full
+        GameEngine->>GameEngine: removes them together, each row above moves down by the number of cleared rows below it
+    end
+    GameEngine->>GameEngine: takes the next piece from the source
+
+    alt the next piece has room
+        GameEngine-->>App: new board, next piece at the top, time until the next event
+        App-->>Player: draws everything as one change
+        Note over Player,GameEngine: Left and hard drop, still held, do not affect the new piece
+        Player->>App: lets go of left and presses it again
+        App->>GameEngine: left released, then left pressed
+        GameEngine-->>App: move tried at once
+        App-->>Player: draws the board
+    else the next piece would cover a locked block
+        GameEngine-->>App: game over, final board without the new piece, no next event
+        App->>App: stops the game loop
+        App-->>Player: shows the final board and says the game is over
+    end
+    Note over Player,GameEngine: After: one press has dropped only one piece
+```
+
+### Pause with the button
+
+Covers US-05: AC-14, AC-15 and AC-21 (restart from a paused game).
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant App
+    participant GameEngine
+
+    Note over Player,GameEngine: Before: a game is in progress, restart is not available
+    Player->>App: taps pause
+    App->>GameEngine: pause, time since the last call
+    GameEngine->>GameEngine: handles everything due earlier, releases held buttons, keeps the time left
+    GameEngine-->>App: paused, no next event
+    App->>App: stops the game loop
+    App-->>Player: board stays visible, only resume and restart are available
+
+    opt the Player tries to move, rotate or drop
+        Player->>App: touches a disabled button
+        App-->>Player: no reaction, the button looks disabled
+        Note over App,GameEngine: If an action still reached the engine, it would ignore it
+    end
+
+    alt the Player taps resume
+        App->>GameEngine: resume
+        GameEngine-->>App: playing, same position, same time left until the next fall step
+    else the Player taps restart
+        App->>GameEngine: restart
+        GameEngine-->>App: new game, empty board, first piece at the top
+        Note over Player,App: No confirmation is asked
+    end
+    App->>App: starts the game loop
+    App-->>Player: draws the board
+    Note over Player,GameEngine: After: a game is in progress, the paused time was not counted
+```
+
+### Game over and restart
+
+Covers US-07: AC-19, AC-20 and AC-21.
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant App
+    participant GameEngine
+
+    Note over Player,GameEngine: Before: a piece has locked, full rows have cleared, the next piece has no room
+    GameEngine-->>App: game over, final board without the new piece, no next event
+    App->>App: stops the game loop
+    App-->>Player: shows the final board, says the game is over, only restart is available
+
+    opt the Player tries to move, rotate, drop or pause
+        Player->>App: touches a disabled button
+        App-->>Player: no reaction, the button looks disabled
+        Note over App,GameEngine: If an action still reached the engine, it would ignore it
+    end
+
+    Player->>App: taps restart
+    App->>GameEngine: restart
+    GameEngine->>GameEngine: empties the board, takes the first piece from the source
+    Note over GameEngine: The source goes on with new random pieces, the old order is not reused
+    GameEngine-->>App: playing, first piece at the top, time until the next event
+    App->>App: starts the game loop
+    App-->>Player: draws the board, no confirmation is asked
+    Note over Player,GameEngine: After: a new game is in progress, restart is not available
+```
 
 ## 7. Deployment view
 
